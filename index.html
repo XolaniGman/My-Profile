@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>xolani</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <nav>
+            <ul class="nav-Items">
+                <li class="nav-item active"><i class="fas fa-home"></i> Home</li>
+                <li class="nav-item"><i class="fas fa-user"></i> About</li>
+                <li class="nav-item"><i class="fas fa-code"></i> Skills</li>
+                <li class="nav-item"><i class="fas fa-briefcase"></i> Portfolio</li>
+                <li class="nav-item"><i class="fas fa-envelope"></i> Contact</li>
+            </ul>
+
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </nav>
+    </header>
+
+    <section class="Home">
+        <div class="home-content">
+            <div class="home-text">
+                <h1>Xolani Goodman</h1>
+                <h2>Front-End Developer</h2>
+            </div>
+            <div class="hero">
+                <img src="assets/logo/a1.png" alt="">
+            </div>
+        </div>
+    </section>
+
+    <section class="About">
+        <h2 class="section-title">Education</h2>
+
+        <div class="about-container">
+            <div class="detail">
+                <h1>Diploma in ICT Application Development</h1>
+                <h2>2018 - 2021</h2>
+                <h4>Durban University of Technology</h4>
+                <p>Acquired comprehensive knowledge in software development, database management, and system analysis.
+                </p>
+            </div>
+            <div class="about1">
+                <div class="about2">
+                    <div class="about3">
+                        <div class="aboutText">
+                            <img src="assets/logo/logo 03.png" alt="DUT Campus">
+                        </div>
+                    </div>
+                    <div class="Education">
+                        <img src="assets/logo/logo 03.png" alt="ICT Diploma">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="about-container">
+            <div class="about1">
+                <div class="about2">
+                    <div class="about3">
+                        <div class="aboutText">
+                            <img src="assets/logo/logo02.png" alt="Cisco Logo">
+                        </div>
+                    </div>
+                    <div class="Education">
+                        <img src="assets/logo/logo02.png" alt="Networking">
+                    </div>
+                </div>
+            </div>
+            <div class="detail">
+                <h1>Javascript Essentials 2</h1>
+                <h2>2024 - Online Currently</h2>
+                <h4>Cisco Skills for All</h4>
+                <p>Enhancing skills in JavaScript programming, network communications, and Cisco Packet Tracer
+                    simulations.</p>
+            </div>
+        </div>
+
+
+    </section>
+    <section class="projects">
+        <h2 class="section-title">My Projects</h2>
+        <div class="projects-container">
+            <div class="projects-grid">
+                <!-- Project 1 -->
+                <div class="project-card">
+                    <div class="project-img">
+                        <img src="/assets/project2.png" alt="E-commerce Website">
+                    </div>
+                    <div class="project-content">
+                        <h3 class="project-title">Enkomazini Technical High School</h3>
+                        <p class="project-desc">
+                            <li>Full-featured LMS: role-based auth (learner/educator/admin), course CRUD, quizzes,
+                                ratings, progress tracking.</li>
+                            <li>Accessibility features: text-to-speech, voice commands (experimental).</li>
+                            <li>Architecture: React Context + TanStack Query, Firestore collections for
+                                users/courses/enrollments/progress.</li>
+                            </ul>
+                        </p>
+                        <div class="project-tech">
+                            <span class="tech-tag">React</span>
+                            <span class="tech-tag">Node.js</span>
+                            <span class="tech-tag">Firebase</span>
+                            <span class="tech-tag">Stripe API</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://toptalentperson.co.za/" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fas fa-globe"></i> Live Demo</a>
+                            <a href="#" class="project-link"><i class="fab fa-github"></i> GitHub</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="project-card">
+                    <div class="project-img">
+                        <img src="/assets/toptalentperson.png" alt="Top Talent Person project preview" />
+                    </div>
+                    <div class="project-content">
+                        <h3 class="project-title">Top Talent Person</h3>
+                        <ul class="project-desc">
+                            <li>Project Type: Full-stack Vite + React + TypeScript app with a small Node/Express email server.</li>
+                            <li>Frontend entry: main.tsx renders the React App (Vite + React + TypeScript).</li>
+                            <li>Backend entry: index.ts — Express app exposing /api/email routes and a /health endpoint; email routes implemented in server/routes/email.</li>
+                            <li>Package tooling: package.json uses Vite, TypeScript, tsx for dev server, and concurrently for full-stack development.</li>
+                            </ul>
+                        <div class="project-tech">
+                            <span class="tech-tag">React</span>
+                            <span class="tech-tag">Firebase</span>
+                            <span class="tech-tag">OpenAI API</span>
+                            <span class="tech-tag">Tailwind CSS</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://toptalentperson.co.za/" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fas fa-globe"></i> Live Demo</a>
+                            <a href="#" class="project-link"><i class="fab fa-github"></i> GitHub</a>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+            <div class="projects-grid">
+
+                <!-- Project 3 -->
+
+                <div class="project-card">
+                    <div class="project-img">
+                        <img src="/assets/banithobe.png" alt="Banithoba business services preview" />
+                    </div>
+                    <div class="project-content">
+                        <h3 class="project-title">Banithoba</h3>
+                        <ul class="project-desc">
+                            <li>Affordable business services: company registration, CSD/NPO/co-op, and profiles.</li>
+                            <li>Professional designs and accredited certificates to grow your brand and career.</li>
+                            <li>Software installation and 24/7 support for reliable setup and assistance.</li>
+                        </ul>
+                        <div class="project-tech">
+                            <span class="tech-tag">Next.js</span>
+                            <span class="tech-tag">Node.js</span>
+                            <span class="tech-tag">Solidity</span>
+                            <span class="tech-tag">Ethereum</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://banithoba.netlify.app/" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fas fa-globe"></i> Live Demo</a>
+                            <a href="#" class="project-link"><i class="fab fa-github"></i> GitHub</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+
+                <div class="project-card">
+                    <div class="project-img">
+                        <img src="/assets/mbasane.png" alt="MBASANE project preview" />
+                    </div>
+                    <div class="project-content">
+                        <h3 class="project-title">MBASANE – Community Management Platform</h3>
+                        <ul class="project-desc">
+                            <li>Local business management and booking platform for community enterprises.</li>
+                            <li>Admin dashboard with analytics, messaging, and service scheduling.</li>
+                            <li>Integration with Firebase Cloud Functions for notifications and data sync.</li>
+                        </ul>
+                        <div class="project-tech">
+                            <span class="tech-tag">React</span>
+                            <span class="tech-tag">Firebase</span>
+                            <span class="tech-tag">TypeScript</span>
+                            <span class="tech-tag">Tailwind</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://mbasanebursaries.netlify.app/" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fas fa-globe"></i> Live Demo</a>
+                            <a href="#" class="project-link"><i class="fab fa-github"></i> GitHub</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="project-card">
+                    <div class="project-img">
+                        <img src="/assets/go4toro.png" alt="Go4toro CV Craft Studio preview" />
+                    </div>
+                    <div class="project-content">
+                        <h3 class="project-title">Go4toro – CV Craft Studio</h3>
+                        <ul class="project-desc">
+                            <li>AI-powered CV and career development platform (React + TypeScript, Vite).</li>
+                            <li>Features: create professional CVs, manage career programmes, track work experiences, and AI-extracted skills via OpenAI integration.</li>
+                            <li>Target users: students, graduates, job seekers, educational institutions, and professionals.</li>
+                        </ul>
+                        <div class="project-tech">
+                            <span class="tech-tag">React</span>
+                            <span class="tech-tag">TypeScript</span>
+                            <span class="tech-tag">Vite</span>
+                            <span class="tech-tag">Firebase</span>
+                            <span class="tech-tag">OpenAI</span>
+                            <span class="tech-tag">Tailwind</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://www.go4toro.co.za/" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fas fa-globe"></i> Live Demo</a>
+                            <a href="#" class="project-link"><i class="fab fa-github"></i> GitHub</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="skills">
+        <div class="skills-container">
+            <div class="skills-rate">
+                <h1><i class="fas fa-star"></i> Technical Skills</h1>
+                <div class="display">
+                    <div class="box">
+                        <span>
+                            <li class="st1">
+                                <a><i class="fab fa-js-square"></i> JAVASCRIPT </a>
+                            </li>
+                        </span>
+                        <span>
+                            <li class="st2">
+                                <a><i class="fab fa-css3-alt"></i> CSS </a>
+                            </li>
+                        </span>
+                        <span>
+                            <li class="st3">
+                                <a><i class="fab fa-html5"></i> HTML </a>
+                            </li>
+                        </span>
+                        <span>
+                            <li class="st4">
+                                <a><i class="fab fa-react"></i> REACT.JS </a>
+                            </li>
+                        </span>
+                        <span>
+                            <li class="st5">
+                                <a><i class="fab fa-microsoft"></i> C# </a>
+                            </li>
+                        </span>
+                        <span>
+                            <li class="st6">
+                                <a><i class="fas fa-database"></i> SQL </a>
+                            </li>
+                        </span>
+                    </div>
+                    <div class="add-img">
+                        <img src="assets/IMG_4.png" alt="Coding Skills">
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="section-title">Tools & Technologies</h2>
+            <div class="Education-list">
+                <div class="skills-img11">
+                    <img src="assets/skills-img/vs.webp" alt="">
+                </div>
+                <div class="skills-img11">
+                    <img src="assets/skills-img/download (15).jpg" alt="">
+                </div>
+                <div class="skills-img11">
+                    <img src="assets/skills-img/download (16).jpg" alt="">
+                </div>
+                <div class="skills-img11">
+                    <img src="assets/skills-img/download (19).png" alt="">
+                </div>
+                <div class="skills-img11">
+                    <img src="assets/skills-img/download (10).png" alt="">
+                </div>
+                <div class="skills-img11">
+                    <img src="assets/skills-img/download (10).jpg" alt="">
+                </div>
+                <div class="skills-img11">
+                    <img src="assets/skills-img/download (7).jpg" alt="">
+                </div>
+                <div class="skills-img11">
+                    <img src="assets/skills-img/download (10).png" alt="">
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+    <script>
+        // Toggle mobile navigation
+        const hamburger = document.querySelector('.hamburger');
+        const navItems = document.querySelector('.nav-Items');
+
+        hamburger.addEventListener('click', () => {
+            navItems.classList.toggle('active');
+            hamburger.classList.toggle('active');
+        });
+
+        // Change navigation style on scroll
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Add smooth scrolling for navigation items
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                navItems.classList.remove('active');
+                hamburger.classList.remove('active');
+            });
+        });
+
+        // Add animations on scroll
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+    </script>
+</body>
+
+</html>
