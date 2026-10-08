@@ -110,7 +110,7 @@ const copyChecks = [
     ['MBASANE', 'recent project (req 2.4)'],
     ['Go4toro', 'recent project (req 2.4)'],
     ['Varsity Genie', 'attribution (req 2.4)'],
-    ['xolani-mchunu-cv.pdf', 'Download CV target (req 3)'],
+    ['Xolani_Mchunu_CV.pdf', 'Download CV target (req 3)'],
     ['hero-scroll', '400vh sticky hero scaffold'],
 ];
 for (const [needle, label] of copyChecks) {
@@ -133,17 +133,20 @@ const heroPoster = /poster="[^"]*hero-poster\.jpg"/.test(html);
 const heroVideoCases = {
     autoplay: /<video[^>]*\bautoplay\b/i.test(html),
     muted: /<video[^>]*\bmuted\b/i.test(html),
-    loop: /<video[^>]*\bloop\b/i.test(html),
     playsinline: /<video[^>]*\bplaysinline\b/i.test(html),
 };
+// The clip is dark → lights on; looping would hard-cut back to black, so it must play once.
+const heroVideoLoops = /<video[^>]*\bloop\b/i.test(html);
 console.log(`  <video> tag present: ${heroVideoTag}`);
 console.log(`  hero.mp4 referenced: ${heroVideoRef}`);
 console.log(`  poster (hero-poster.jpg): ${heroPoster}`);
-console.log(`  autoplay/muted/loop/playsinline: ` +
-    `${heroVideoCases.autoplay}/${heroVideoCases.muted}/${heroVideoCases.loop}/${heroVideoCases.playsinline}`);
+console.log(`  autoplay/muted/playsinline: ` +
+    `${heroVideoCases.autoplay}/${heroVideoCases.muted}/${heroVideoCases.playsinline}`);
+console.log(`  plays once (no loop): ${!heroVideoLoops}`);
 for (const [k, ok] of Object.entries(heroVideoCases)) {
     if (!ok) issues.push(`Hero video missing ${k} attribute`);
 }
+if (heroVideoLoops) issues.push('Hero video should not loop (would cut from lit back to dark)');
 if (!heroVideoTag) issues.push('Hero <video> tag missing');
 if (!heroVideoRef) issues.push('Hero does not reference hero.mp4');
 if (!heroPoster) issues.push('Hero video missing poster (hero-poster.jpg)');

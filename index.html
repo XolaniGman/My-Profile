@@ -10,6 +10,25 @@
         content="Xolani Mchunu is a full-stack developer working across .NET/C#, React/TypeScript and Firebase. Developer at Varsity Genie (DUT 4IR Lab), building Study Compass, SmartShopper AI, MBASANE and Go4toro.">
     <meta name="author" content="Xolani Mchunu">
     <meta name="theme-color" content="#08090d">
+    <script>
+        // Set the theme before first paint: saved choice, else the OS setting
+        (function () {
+            var t;
+            try { t = localStorage.getItem('theme'); } catch (e) { }
+            if (t !== 'light' && t !== 'dark') {
+                t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+            }
+            document.documentElement.setAttribute('data-theme', t);
+
+            // Hide the hero intro until main.js animates it in. Failsafe: if the
+            // animation scripts never arrive, show everything after 3s anyway.
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                var root = document.documentElement;
+                root.classList.add('motion-pending');
+                setTimeout(function () { root.classList.remove('motion-pending'); }, 3000);
+            }
+        })();
+    </script>
     <link rel="canonical" href="https://xolaniwebpage.netlify.app/">
 
     <!-- Open Graph / LinkedIn / WhatsApp -->
@@ -70,33 +89,69 @@
 </head>
 
 <body class="antialiased">
+    <!-- Ascend: one fixed canvas behind the whole page. The globe re-frames as
+         you scroll so each section gets its own composition, and dims to a
+         whisper behind body copy. aria-hidden: it is pure decoration. -->
+    <div class="ascend-backdrop" aria-hidden="true">
+        <canvas id="ascend-canvas" class="ascend-canvas"></canvas>
+    </div>
     <a class="skip-link" href="#projects">Skip to projects</a>
+
+    <!-- Animated page background: dot grid, drifting glows, cursor light -->
+    <div class="ambient" aria-hidden="true">
+        <div class="ambient-grid"></div>
+        <div class="ambient-orb ambient-orb--a"></div>
+        <div class="ambient-orb ambient-orb--b"></div>
+        <div class="ambient-orb ambient-orb--c"></div>
+        <div class="ambient-cursor"></div>
+    </div>
 
     <!-- ================= HEADER ================= -->
     <header class="site-header fixed top-0 inset-x-0 z-[1000] flex items-center justify-between" id="site-header">
+        <div class="scroll-progress" aria-hidden="true"></div>
         <a href="#home" class="brand" aria-label="Xolani Mchunu — home">
             <span class="brand-mark" aria-hidden="true">X</span>
             <span class="brand-name">Xolani Mchunu</span>
         </a>
 
-        <nav class="site-nav" id="site-nav" aria-label="Primary">
-            <a href="#projects">Projects</a>
-            <a href="#experience">Experience</a>
-            <a href="#about">About</a>
-            <a href="#contact">Contact</a>
-        </nav>
+        <div class="header-actions">
+            <nav class="site-nav" id="site-nav" aria-label="Primary">
+                <a href="#projects">Projects</a>
+                <a href="#experience">Experience</a>
+                <a href="#about">About</a>
+                <a href="#contact">Contact</a>
+            </nav>
 
-        <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav"
-            aria-label="Open menu">
-            <span></span><span></span><span></span>
-        </button>
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode"
+                title="Swit ch to light mode">
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4.2" />
+                    <path
+                        d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" />
+                </svg>
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6Z" />
+                </svg>
+            </button>
+
+            <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav"
+                aria-label="Open menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
     </header>
 
     <!-- ================= HERO: 400vh STICKY, ANIMATED BACKGROUND ================= -->
     <div id="hero-section" class="hero-scroll">
         <div class="hero-sticky">
-            <video id="hero-video" class="hero-video" src="assets/hero.mp4" poster="assets/hero-poster.jpg" autoplay
-                loop muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+            <!-- Fallback only, and only if ascend.js finds no WebGL. src is
+                 data-src so the 1MB clip never downloads until we know the
+                 canvas is actually going to run. -->
+            <video id="hero-video" class="hero-video" data-src="assets/hero.mp4"
+                data-poster="assets/hero-poster.jpg" autoplay muted playsinline preload="none" aria-hidden="true"
+                tabindex="-1"></video>
             <div class="hero-scrim" aria-hidden="true"></div>
 
             <!-- Phase 0 — headline + CTAs -->
@@ -116,8 +171,8 @@
                                 <path d="M1 5h11.5M8.5 1 12.5 5l-4 4" stroke="currentColor" stroke-width="1.4"
                                     stroke-linecap="round" stroke-linejoin="round" />
                             </svg></span></a>
-                    <a href="xolani-mchunu-cv.pdf" class="btn btn-ghost inline-flex items-center justify-center"
-                        download>Download CV<span class="btn-arrow" data-arrow="true" aria-hidden="true"><svg width="14"
+                    <a href="Xolani_Mchunu_CV.pdf" class="btn btn-ghost inline-flex items-center justify-center"
+                        download="Xolani_Mchunu_CV.pdf">Download CV<span class="btn-arrow" data-arrow="true" aria-hidden="true"><svg width="14"
                                 height="10" viewBox="0 0 14 10" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M1 5h11.5M8.5 1 12.5 5l-4 4" stroke="currentColor" stroke-width="1.4"
                                     stroke-linecap="round" stroke-linejoin="round" />
@@ -151,16 +206,34 @@
             <p class="stack-lead" id="stack-heading">
                 Currently a developer at <strong>Varsity Genie</strong> &mdash; the DUT 4IR Lab.
             </p>
-            <ul class="stack-row flex flex-wrap items-center justify-center">
+        </div>
+        <!-- Static wrapped row by default; main.js turns it into an endless marquee -->
+        <div class="marquee" id="stack-marquee">
+            <ul class="marquee-track">
+                <li class="stack-item">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg"
+                        alt="C# logo" width="34" height="34" loading="lazy">
+                    <span>C#</span>
+                </li>
+                <li class="stack-item">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dotnetcore/dotnetcore-original.svg"
+                        alt=".NET logo" width="34" height="34" loading="lazy">
+                    <span>.NET</span>
+                </li>
                 <li class="stack-item">
                     <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg"
                         alt="React logo" width="34" height="34" loading="lazy">
                     <span>React</span>
                 </li>
                 <li class="stack-item">
-                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dotnetcore/dotnetcore-original.svg"
-                        alt=".NET logo" width="34" height="34" loading="lazy">
-                    <span>.NET</span>
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg"
+                        alt="TypeScript logo" width="34" height="34" loading="lazy">
+                    <span>TypeScript</span>
+                </li>
+                <li class="stack-item">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg"
+                        alt="JavaScript logo" width="34" height="34" loading="lazy">
+                    <span>JavaScript</span>
                 </li>
                 <li class="stack-item">
                     <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/firebase/firebase-original.svg"
@@ -176,6 +249,31 @@
                     <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/microsoftsqlserver/microsoftsqlserver-plain.svg"
                         alt="Microsoft SQL Server logo" width="34" height="34" loading="lazy">
                     <span>SQL Server</span>
+                </li>
+                <li class="stack-item">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/googlecloud/googlecloud-original.svg"
+                        alt="Google Cloud logo" width="34" height="34" loading="lazy">
+                    <span>Google Cloud</span>
+                </li>
+                <li class="stack-item">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nestjs/nestjs-original.svg"
+                        alt="NestJS logo" width="34" height="34" loading="lazy">
+                    <span>NestJS</span>
+                </li>
+                <li class="stack-item">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/flutter/flutter-original.svg"
+                        alt="Flutter logo" width="34" height="34" loading="lazy">
+                    <span>Flutter</span>
+                </li>
+                <li class="stack-item">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-original.svg"
+                        alt="Vite logo" width="34" height="34" loading="lazy">
+                    <span>Vite</span>
+                </li>
+                <li class="stack-item">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg"
+                        alt="Git logo" width="34" height="34" loading="lazy">
+                    <span>Git</span>
                 </li>
             </ul>
         </div>
@@ -206,12 +304,20 @@
                         of Technology while working on production builds.
                     </p>
                     <div class="about-cta">
-                        <a href="xolani-mchunu-cv.pdf" class="btn btn-ghost" download>Download CV</a>
+                        <a href="Xolani_Mchunu_CV.pdf" class="btn btn-ghost" download="Xolani_Mchunu_CV.pdf">Download CV</a>
                     </div>
                 </div>
                 <div class="about-photo">
-                    <img src="img/portrait-xolani.png" alt="Portrait of Xolani Mchunu, full-stack developer"
-                        width="320" height="320" loading="lazy">
+                    <div class="photo-frame">
+                        <div class="photo-inner">
+                            <img src="img/portrait-xolani.png" alt="Portrait of Xolani Mchunu, full-stack developer"
+                                width="518" height="482" loading="lazy">
+                        </div>
+                    </div>
+                    <!-- decorative: the stack is already stated in the copy -->
+                    <span class="photo-chip photo-chip--1" aria-hidden="true">React + TypeScript</span>
+                    <span class="photo-chip photo-chip--2" aria-hidden="true">C# / .NET</span>
+                    <span class="photo-chip photo-chip--3" aria-hidden="true">Firebase</span>
                 </div>
             </div>
         </div>
@@ -225,26 +331,32 @@
 
             <ul class="skill-grid">
                 <li class="skill-item">
+                    <span class="skill-mono" aria-hidden="true">C#</span>
                     <span class="skill-name">C# / .NET</span>
                     <span class="skill-tags">ASP.NET Core &middot; EF Core &middot; Web API</span>
                 </li>
                 <li class="skill-item">
+                    <span class="skill-mono" aria-hidden="true">TS</span>
                     <span class="skill-name">React + TypeScript</span>
                     <span class="skill-tags">Vite &middot; Hooks &middot; state management</span>
                 </li>
                 <li class="skill-item">
+                    <span class="skill-mono" aria-hidden="true">Fb</span>
                     <span class="skill-name">Firebase</span>
                     <span class="skill-tags">Auth &middot; Firestore &middot; Cloud Functions</span>
                 </li>
                 <li class="skill-item">
+                    <span class="skill-mono" aria-hidden="true">SQL</span>
                     <span class="skill-name">SQL Server</span>
                     <span class="skill-tags">Data modelling &middot; stored procs</span>
                 </li>
                 <li class="skill-item">
+                    <span class="skill-mono" aria-hidden="true">Az</span>
                     <span class="skill-name">Azure</span>
                     <span class="skill-tags">App Services &middot; deployment</span>
                 </li>
                 <li class="skill-item">
+                    <span class="skill-mono" aria-hidden="true">AI</span>
                     <span class="skill-name">AI integrations</span>
                     <span class="skill-tags">LLM APIs &middot; classification</span>
                 </li>
@@ -253,7 +365,14 @@
     </section>
 
     <!-- ================= PROJECTS ================= -->
-    <section class="section" id="projects">
+    <section class="section section--glass" id="projects">
+        <!-- colour for the glass cards to frost: discs that drift behind the grid -->
+        <div class="glass-backdrop" aria-hidden="true">
+            <span class="glass-blob glass-blob--1"></span>
+            <span class="glass-blob glass-blob--2"></span>
+            <span class="glass-blob glass-blob--3"></span>
+            <span class="glass-blob glass-blob--4"></span>
+        </div>
         <div class="wrap mx-auto">
             <p class="section-eyebrow">Projects</p>
             <h2 class="section-title">Selected work</h2>
@@ -271,6 +390,12 @@
             <div class="project-grid grid" id="project-grid">
 
                 <article class="project-card" data-tags="ai react firebase varsity-genie">
+                    <div class="project-media">
+                        <div class="browser-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">study-compas.netlify.app</span></div>
+                        <div class="project-shot project-art project-art--teal" aria-hidden="true">
+                            <span class="art-mono">SC</span>
+                        </div>
+                    </div>
                     <h3>Study Compass</h3>
                     <p class="project-attr">&mdash; Varsity Genie, DUT 4IR Lab</p>
                     <p class="project-summary">
@@ -286,6 +411,12 @@
                 </article>
 
                 <article class="project-card" data-tags="ai react full-stack varsity-genie">
+                    <div class="project-media">
+                        <div class="browser-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">aishoppingstudent.netlify.app</span></div>
+                        <div class="project-shot">
+                            <img src="img/projects/smartshopper-ai.jpg" alt="SmartShopper AI home page with deal search and a monthly budget tracker" width="960" height="600" loading="lazy">
+                        </div>
+                    </div>
                     <h3>SmartShopper AI</h3>
                     <p class="project-attr">&mdash; Varsity Genie, DUT 4IR Lab</p>
                     <p class="project-summary">
@@ -302,6 +433,12 @@
                 </article>
 
                 <article class="project-card" data-tags="react full-stack varsity-genie">
+                    <div class="project-media">
+                        <div class="browser-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">mbasanebursaries.netlify.app</span></div>
+                        <div class="project-shot">
+                            <img src="img/projects/mbasane.jpg" alt="MBASANE bursary portal sign-in and registration screen" width="960" height="600" loading="lazy">
+                        </div>
+                    </div>
                     <h3>MBASANE</h3>
                     <p class="project-attr">&mdash; Varsity Genie, DUT 4IR Lab</p>
                     <p class="project-summary">
@@ -318,6 +455,12 @@
                 </article>
 
                 <article class="project-card" data-tags="ai full-stack varsity-genie">
+                    <div class="project-media">
+                        <div class="browser-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">go4toro.co.za</span></div>
+                        <div class="project-shot project-art project-art--sand" aria-hidden="true">
+                            <span class="art-mono">G4</span>
+                        </div>
+                    </div>
                     <h3>Go4toro &mdash; CV Craft Studio</h3>
                     <p class="project-attr">&mdash; Varsity Genie, DUT 4IR Lab</p>
                     <p class="project-summary">
@@ -330,13 +473,19 @@
                 </article>
 
                 <article class="project-card" data-tags="react full-stack client">
+                    <div class="project-media">
+                        <div class="browser-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">windhotel.netlify.app</span></div>
+                        <div class="project-shot">
+                            <img src="img/projects/winds-hotel.jpg" alt="Hotel website home page with an ocean hero image and a booking bar" width="960" height="600" loading="lazy">
+                        </div>
+                    </div>
                     <h3>Port Shepstone Winds Hotel</h3>
                     <p class="project-attr">&mdash; client work</p>
                     <p class="project-summary">
                         Hotel web presence with rooms, amenities and bookings-driven pages for a South African
                         coastal hotel.
                     </p>
-                    <p class="project-stack">React &middot; responsive UI &middot; FireiBASE hosting</p>
+                    <p class="project-stack">React &middot; responsive UI &middot; Firebase hosting</p>
                     <div class="project-actions">
                         <a class="btn btn-small btn-primary" href="https://windhotel.netlify.app/" target="_blank"
                             rel="noopener noreferrer">Live Demo</a>
@@ -346,6 +495,12 @@
                 </article>
 
                 <article class="project-card" data-tags="ai full-stack client">
+                    <div class="project-media">
+                        <div class="browser-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">toptalentperson.co.za</span></div>
+                        <div class="project-shot">
+                            <img src="img/projects/top-talent-person.jpg" alt="Top Talent Person landing page inviting visitors to start a career assessment" width="960" height="600" loading="lazy">
+                        </div>
+                    </div>
                     <h3>Top Talent Person</h3>
                     <p class="project-attr">&mdash; client work</p>
                     <p class="project-summary">
@@ -360,6 +515,12 @@
                 </article>
 
                 <article class="project-card" data-tags="react full-stack client">
+                    <div class="project-media">
+                        <div class="browser-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">euphonious-belekoy-489b69.netlify.app</span></div>
+                        <div class="project-shot">
+                            <img src="img/projects/shabalala-attorneys.jpg" alt="T Shabalala Attorneys home page with a legal-services hero banner" width="960" height="600" loading="lazy">
+                        </div>
+                    </div>
                     <h3>T Shabalala Attorneys</h3>
                     <p class="project-attr">&mdash; client work</p>
                     <p class="project-summary">
@@ -375,6 +536,12 @@
                 </article>
 
                 <article class="project-card" data-tags="full-stack client">
+                    <div class="project-media">
+                        <div class="browser-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">lencers.netlify.app</span></div>
+                        <div class="project-shot">
+                            <img src="img/projects/lancers.jpg" alt="Lancers Road Clinic home page with appointment booking" width="960" height="600" loading="lazy">
+                        </div>
+                    </div>
                     <h3>Lancers App</h3>
                     <p class="project-attr">&mdash; client work</p>
                     <p class="project-summary">
@@ -390,6 +557,12 @@
                 </article>
 
                 <article class="project-card" data-tags="full-stack client">
+                    <div class="project-media">
+                        <div class="browser-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">goodtech.surge.sh</span></div>
+                        <div class="project-shot project-art project-art--steel" aria-hidden="true">
+                            <span class="art-mono">GT</span>
+                        </div>
+                    </div>
                     <h3>GoodTech (NPO)</h3>
                     <p class="project-attr">&mdash; client work</p>
                     <p class="project-summary">
@@ -406,6 +579,12 @@
                 </article>
 
                 <article class="project-card" data-tags="full-stack client">
+                    <div class="project-media">
+                        <div class="browser-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">offline</span></div>
+                        <div class="project-shot project-art project-art--teal" aria-hidden="true">
+                            <span class="art-mono">GX</span>
+                        </div>
+                    </div>
                     <h3>GoodXTech</h3>
                     <p class="project-attr">&mdash; client work</p>
                     <p class="project-summary">
@@ -420,6 +599,12 @@
                 </article>
 
                 <article class="project-card" data-tags="full-stack client">
+                    <div class="project-media">
+                        <div class="browser-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">offline</span></div>
+                        <div class="project-shot project-art project-art--sand" aria-hidden="true">
+                            <span class="art-mono">EL</span>
+                        </div>
+                    </div>
                     <h3>Enkomazini LMS</h3>
                     <p class="project-attr">&mdash; client work</p>
                     <p class="project-summary">
@@ -433,6 +618,12 @@
                 </article>
 
                 <article class="project-card" data-tags="full-stack client">
+                    <div class="project-media">
+                        <div class="browser-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">offline</span></div>
+                        <div class="project-shot project-art project-art--steel" aria-hidden="true">
+                            <span class="art-mono">OO</span>
+                        </div>
+                    </div>
                     <h3>Obendalo Organic</h3>
                     <p class="project-attr">&mdash; client work</p>
                     <p class="project-summary">
@@ -463,7 +654,7 @@
                     <p class="edu-status">In progress &middot; 2018 &ndash; present</p>
                 </li>
                 <li class="edu-card">
-                    <img src="img/logo-central-johannesburg-tvet.jpg" alt="Central Johannesburg TVET College logo"
+                    <img src="img/logo-central-johannesburg-tvet.png" alt="Central Johannesburg TVET College logo"
                         width="64" height="64" loading="lazy">
                     <h3>Central Johannesburg TVET College</h3>
                     <p class="edu-detail">Electrical Engineering N6</p>
@@ -483,7 +674,7 @@
                     <p class="edu-status">Certification track</p>
                 </li>
                 <li class="edu-card">
-                    <img src="img/logo-it-varsity.png" alt="IT Varsity logo" width="64" height="64" loading="lazy">
+                    <img src="img/logo-it-varsity.jpg" alt="IT Varsity logo" width="64" height="64" loading="lazy">
                     <h3>IT Varsity</h3>
                     <p class="edu-detail">Application development programme</p>
                     <p class="edu-status">Completed</p>
@@ -559,7 +750,7 @@
                             TikTok
                         </a>
                     </div>
-                    <a href="xolani-mchunu-cv.pdf" class="btn btn-primary" download>Download CV</a>
+                    <a href="Xolani_Mchunu_CV.pdf" class="btn btn-primary" download="Xolani_Mchunu_CV.pdf">Download CV</a>
                 </div>
 
                 <form class="contact-form" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field">
@@ -587,13 +778,20 @@
                 <a href="https://www.linkedin.com/in/xolani-mchunu-6527b0127" target="_blank"
                     rel="noopener noreferrer">LinkedIn</a>
                 &middot;
-                <a href="xolani-mchunu-cv.pdf" download>Download CV</a>
+                <a href="Xolani_Mchunu_CV.pdf" download="Xolani_Mchunu_CV.pdf">Download CV</a>
             </p>
             <p class="footer-copy">&copy; <span id="year">2026</span> Xolani Mchunu. All rights reserved.</p>
         </div>
     </footer>
 
+    <!-- GSAP (all plugins free since 3.13). main.js still works if these fail to load. -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/Flip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrambleTextPlugin.min.js"></script>
     <script src="main.js"></script>
+    <script src="ascend.js"></script>
 </body>
 
 </html>

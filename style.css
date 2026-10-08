@@ -2,22 +2,84 @@
    Xolani Mchunu — portfolio (full-stack developer)
    Rebuilt design system: obsidian/teal, Space Grotesk + Plus Jakarta Sans,
    400vh sticky hero over an animated video ground (Squarespace hero pass).
+   Dark theme by default; light theme via <html data-theme="light">, which an
+   inline <head> script sets from the saved choice or the OS setting.
+   Motion is GSAP-driven (main.js). Rules under .has-motion only apply while
+   main.js is animating; without it (reduced motion, CDN down) the page is
+   fully static and complete.
    ========================================================================== */
 
 :root {
+    color-scheme: dark;
     --bg: #08090d;
+    --bg-rgb: 8, 9, 13;
     --surface: #0e1117;
     --surface-2: #131820;
-    --alabaster: #f7f5f0;
-    --muted: rgba(247, 245, 240, 0.72);
+    --band: #000; /* trust strip, footer, and where the hero melts to */
+    --fg: #f7f5f0;
+    --ink-rgb: 247, 245, 240; /* --fg as rgb, for translucent borders and fills */
+    --body: #c9d0d3;
+    --muted: rgba(var(--ink-rgb), 0.72);
     --steel: #96a6af;
+    --faint: #7c888f;
     --teal: #2dd4cc;
+    --teal-rgb: 45, 212, 204;
     --teal-deep: #0f766e;
-    --line: rgba(247, 245, 240, 0.12);
+    --teal-hover: #4fe6dd;
+    --on-teal: #04110f; /* text on teal fills */
+    --steel-rgb: 150, 166, 175;
+    --sand-rgb: 214, 176, 106; /* placeholder-art accent only */
+    --glow: 0.16; /* strength of the ambient background glows */
+    --line: rgba(var(--ink-rgb), 0.12);
+    --shadow-card: 0 16px 40px rgba(0, 0, 0, 0.35);
+    --shadow-card-lg: 0 22px 50px rgba(0, 0, 0, 0.4);
+    --shadow-photo: 0 24px 60px rgba(0, 0, 0, 0.45);
+    /* near-clear glass project cards. Fill and disc strength are tuned as a
+       pair: over the brightest disc the smallest card text (steel, 13px)
+       still keeps ≥4.5:1. Raise --blob-a and you must raise the fill too. */
+    --glass-fill: rgba(var(--bg-rgb), 0.15);
+    --glass-sheen: rgba(255, 255, 255, 0.06);
+    --glass-edge: rgba(255, 255, 255, 0.14);
+    --glass-shine: rgba(255, 255, 255, 0.1);
+    --glass-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    --blob-a: 0.32;
     --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
     --ease-ss: cubic-bezier(0.645, 0.045, 0.355, 1);
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Light theme: alabaster ground, ink text, deep teal so accents still pass
+   contrast on a light background. */
+:root[data-theme='light'] {
+    color-scheme: light;
+    --bg: #f7f5f0;
+    --bg-rgb: 247, 245, 240;
+    --surface: #efece5;
+    --surface-2: #ffffff;
+    --band: #e9e5dc;
+    --fg: #10141a;
+    --ink-rgb: 16, 20, 26;
+    --body: #3b454c;
+    --steel: #56666e;
+    --faint: #56626a;
+    --teal: #0f766e;
+    --teal-rgb: 15, 118, 110;
+    --teal-deep: #134e4a;
+    --teal-hover: #115e59;
+    --on-teal: #ffffff;
+    --steel-rgb: 86, 102, 110;
+    --sand-rgb: 154, 116, 50;
+    --glow: 0.11;
+    --shadow-card: 0 16px 40px rgba(16, 20, 26, 0.08);
+    --shadow-card-lg: 0 22px 50px rgba(16, 20, 26, 0.1);
+    --shadow-photo: 0 24px 60px rgba(16, 20, 26, 0.14);
+    --glass-fill: rgba(255, 255, 255, 0.3);
+    --glass-sheen: rgba(255, 255, 255, 0.45);
+    --glass-edge: rgba(255, 255, 255, 0.8);
+    --glass-shine: rgba(255, 255, 255, 0.9);
+    --glass-shadow: 0 0 0 1px rgba(16, 20, 26, 0.07), 0 18px 40px rgba(16, 20, 26, 0.08);
+    --blob-a: 0.2;
 }
 
 * { box-sizing: border-box; }
@@ -29,10 +91,11 @@ html {
     overflow-x: clip;
 }
 
+/* No body background: <html> paints the page colour, so the fixed .ambient
+   layer (z-index -1) can show through the sections above it. */
 body {
     margin: 0;
-    background: var(--bg);
-    color: var(--alabaster);
+    color: var(--fg);
     font-family: var(--font-sans);
     font-size: 17px;
     line-height: 1.6;
@@ -57,7 +120,7 @@ ul, ol { list-style: none; }
     left: 16px;
     z-index: 2000;
     background: var(--teal);
-    color: #04110f;
+    color: var(--on-teal);
     padding: 10px 18px;
     border-radius: 4px;
     font-weight: 700;
@@ -65,6 +128,84 @@ ul, ol { list-style: none; }
     transition: top 0.2s ease;
 }
 .skip-link:focus { top: 16px; }
+
+/* ========================= AMBIENT BACKGROUND ============================ */
+/* Fixed behind every section after the hero. The orbs and cursor light are
+   moved by GSAP (transforms only); the grid is static. */
+
+.ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.ambient-grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(var(--ink-rgb), 0.1) 1px, transparent 1.3px);
+    background-size: 28px 28px;
+    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 25%, transparent 85%);
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 25%, transparent 85%);
+}
+
+.ambient-orb {
+    position: absolute;
+    width: 52vmax;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(var(--teal-rgb), var(--glow)), transparent 62%);
+    will-change: transform;
+}
+.ambient-orb--a { top: -18vmax; left: -14vmax; }
+.ambient-orb--b {
+    right: -18vmax;
+    bottom: -22vmax;
+    background: radial-gradient(circle, rgba(var(--steel-rgb), calc(var(--glow) * 0.8)), transparent 62%);
+}
+.ambient-orb--c {
+    top: 38%;
+    left: 42%;
+    width: 34vmax;
+    background: radial-gradient(circle, rgba(var(--teal-rgb), calc(var(--glow) * 0.55)), transparent 62%);
+}
+
+.ambient-cursor {
+    position: absolute;
+    top: -280px;
+    left: -280px;
+    width: 560px;
+    height: 560px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(var(--teal-rgb), calc(var(--glow) * 0.7)), transparent 65%);
+    opacity: 0;
+    will-change: transform;
+}
+
+/* thin teal bar along the bottom of the header, scaled by scroll position */
+.scroll-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--teal-deep), var(--teal));
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    pointer-events: none;
+}
+
+/* Hero intro: hidden until GSAP plays it (see the <head> script's failsafe) */
+.motion-pending .phase-0 > *,
+.motion-pending .site-header { opacity: 0; }
+
+/* Theme switch: circular reveal from the toggle (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
 
 /* ============================== HEADER =================================== */
 
@@ -75,7 +216,7 @@ ul, ol { list-style: none; }
     z-index: 1000;
 }
 .site-header.is-scrolled {
-    background: rgba(8, 9, 13, 0.82);
+    background: rgba(var(--bg-rgb), 0.82);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     box-shadow: 0 1px 0 var(--line);
@@ -89,7 +230,7 @@ ul, ol { list-style: none; }
     height: 38px;
     border-radius: 9px;
     background: linear-gradient(135deg, var(--teal), var(--teal-deep));
-    color: #04110f;
+    color: var(--on-teal);
     font-family: var(--font-display);
     font-weight: 700;
     font-size: 20px;
@@ -100,7 +241,7 @@ ul, ol { list-style: none; }
     font-weight: 500;
     font-size: 17px;
     letter-spacing: -0.01em;
-    color: var(--alabaster);
+    color: var(--fg);
 }
 
 .site-nav { display: flex; align-items: center; gap: clamp(20px, 3vw, 42px); }
@@ -124,8 +265,31 @@ ul, ol { list-style: none; }
     transform-origin: left;
     transition: transform 0.35s var(--ease-ss);
 }
-.site-nav a:hover { color: var(--alabaster); }
+.site-nav a:hover { color: var(--fg); }
 .site-nav a:hover::after { transform: scaleX(1); }
+
+.header-actions { display: flex; align-items: center; gap: clamp(20px, 3vw, 42px); }
+
+.theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--fg);
+    cursor: pointer;
+    transition: border-color 0.25s ease, background 0.25s ease;
+}
+.theme-toggle:hover { border-color: rgba(var(--teal-rgb), 0.55); background: rgba(var(--teal-rgb), 0.08); }
+.theme-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.theme-toggle svg { width: 18px; height: 18px; }
+/* shows the theme you'd switch to: sun while dark, moon while light */
+.theme-toggle .icon-moon { display: none; }
+:root[data-theme='light'] .theme-toggle .icon-sun { display: none; }
+:root[data-theme='light'] .theme-toggle .icon-moon { display: block; }
 
 .nav-toggle {
     display: none;
@@ -144,7 +308,7 @@ ul, ol { list-style: none; }
     display: block;
     height: 2px;
     width: 100%;
-    background: var(--alabaster);
+    background: var(--fg);
     border-radius: 2px;
     transition: transform 0.3s var(--ease-ss), opacity 0.3s ease;
 }
@@ -157,7 +321,8 @@ ul, ol { list-style: none; }
 .hero-scroll {
     position: relative;
     height: 400vh;
-    background: var(--bg);
+    /* transparent: the fixed Ascend layer sits behind this section and paints the
+       backdrop, so an opaque fill here would cover the hero's own scene */
 }
 
 .hero-sticky {
@@ -177,20 +342,102 @@ ul, ol { list-style: none; }
     object-fit: cover;
 }
 
-/* Scrim: base dark wash for legibility over the pale footage, then a
-   Squarespace-style melt to solid black at the bottom (also covers the
-   Videobolt watermark that sits in the bottom-left corner of the source). */
+/* Ascend: the WebGL globe. Drawn under the scrim, above the video fallback
+   (which ascend.js hides once the canvas is live). */
+.ascend-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: clip;
+    /* the canvas fades itself in, so no background here: the page's own
+       background has to show through wherever the scene is dimmed out */
+    opacity: 0;
+    transition: opacity 0.9s ease;
+}
+
+.has-ascend .ascend-backdrop { opacity: 1; }
+
+.ascend-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: translateZ(0);
+    will-change: transform;
+}
+
+/* The backdrop is the page's bottom layer, so every content wrapper has to be
+   lifted above it explicitly — static block/inline content would otherwise
+   paint underneath a positioned z-index:0 element. */
+body > .site-header,
+body > #hero-section,
+body > .stack-strip,
+body > .section,
+body > .site-footer {
+    position: relative;
+    z-index: 1;
+}
+
+/* Scrim: base dark wash for legibility once the room's lights come up, then a
+   Squarespace-style melt to solid black at the bottom (also mutes the small
+   sparkle mark in the bottom-right corner of the source clip). */
 .hero-scrim {
     position: absolute;
     inset: 0;
     background:
         radial-gradient(120% 90% at 18% 88%, rgba(15, 118, 110, 0.28), transparent 55%),
         linear-gradient(to bottom,
-            rgba(8, 9, 13, 0.52) 0%,
-            rgba(8, 9, 13, 0.42) 35%,
-            rgba(8, 9, 13, 0.5) 58%,
-            rgba(8, 9, 13, 0.8) 76%,
-            #000 92%);
+            rgba(var(--bg-rgb), 0.52) 0%,
+            rgba(var(--bg-rgb), 0.42) 35%,
+            rgba(var(--bg-rgb), 0.5) 58%,
+            rgba(var(--bg-rgb), 0.8) 76%,
+            var(--band) 92%);
+}
+
+/* Light: a heavier alabaster wash so ink text reads over the lit room, same
+   melt at the bottom (still hides the corner mark). */
+:root[data-theme='light'] .hero-scrim {
+    background:
+        radial-gradient(120% 90% at 18% 88%, rgba(var(--teal-rgb), 0.12), transparent 55%),
+        linear-gradient(to bottom,
+            rgba(var(--bg-rgb), 0.8) 0%,
+            rgba(var(--bg-rgb), 0.72) 35%,
+            rgba(var(--bg-rgb), 0.78) 58%,
+            rgba(var(--bg-rgb), 0.92) 76%,
+            var(--band) 92%);
+}
+
+/* Ascend: the globe is a real light source (clouds, halo, city lights), so the
+   wash moves — a soft dark pool under the centred type instead of a flat film,
+   and the edges stay open so the atmosphere reads. */
+.has-ascend .hero-scrim {
+    background:
+        radial-gradient(48% 42% at 50% 47%, rgba(var(--bg-rgb), 0.74), transparent 74%),
+        radial-gradient(120% 90% at 20% 92%, rgba(15, 118, 110, 0.24), transparent 58%),
+        linear-gradient(to bottom,
+            rgba(var(--bg-rgb), 0.34) 0%,
+            rgba(var(--bg-rgb), 0.28) 30%,
+            rgba(var(--bg-rgb), 0.44) 56%,
+            rgba(var(--bg-rgb), 0.8) 78%,
+            var(--band) 93%);
+}
+
+:root[data-theme='light'] .has-ascend .hero-scrim {
+    background:
+        radial-gradient(48% 42% at 50% 47%, rgba(var(--bg-rgb), 0.84), transparent 76%),
+        radial-gradient(120% 90% at 20% 92%, rgba(var(--teal-rgb), 0.1), transparent 58%),
+        linear-gradient(to bottom,
+            rgba(var(--bg-rgb), 0.5) 0%,
+            rgba(var(--bg-rgb), 0.44) 30%,
+            rgba(var(--bg-rgb), 0.6) 56%,
+            rgba(var(--bg-rgb), 0.88) 78%,
+            var(--band) 93%);
+}
+
+/* Ink type over a lit globe needs a little air behind it. */
+:root[data-theme='light'] .has-ascend .hero-title,
+:root[data-theme='light'] .has-ascend .phase-line {
+    text-shadow: 0 1px 24px rgba(247, 245, 240, 0.85);
 }
 
 .phase-text {
@@ -218,7 +465,7 @@ ul, ol { list-style: none; }
     letter-spacing: -0.06em;
     line-height: 1.04;
     font-size: clamp(2.7rem, 6.2vw, 4.4rem);
-    color: var(--alabaster);
+    color: var(--fg);
     text-wrap: balance;
 }
 
@@ -253,12 +500,28 @@ ul, ol { list-style: none; }
     line-height: 1;
     padding: 23px 28px;
     border-radius: 4px;
-    border: 1px solid rgba(247, 245, 240, 0.32);
+    border: 1px solid rgba(var(--ink-rgb), 0.32);
     background: transparent;
-    color: var(--alabaster);
+    color: var(--fg);
     cursor: pointer;
     transition: background 0.35s var(--ease-ss), border-color 0.35s var(--ease-ss), color 0.35s var(--ease-ss);
 }
+
+/* Letter roll (main.js, mouse/keyboard focus): two stacked copies of the
+   label; each character slides up one row, the lower copy rolling in.
+   Characters are one line-box tall, so yPercent -100 is exactly one row. */
+.roll {
+    position: relative;
+    display: inline-block;
+    overflow: clip;
+    white-space: nowrap;
+    vertical-align: top;
+}
+.roll-row { display: block; }
+.roll-row + .roll-row { position: absolute; left: 0; top: 100%; }
+/* .btn is line-height 1: give the glyphs room, then cancel it so the
+   button keeps its exact height */
+.btn .roll { line-height: 1.3; margin-block: -0.15em; }
 
 .btn-arrow { width: 1em; display: inline-flex; overflow: clip; }
 .btn-arrow svg {
@@ -270,10 +533,10 @@ ul, ol { list-style: none; }
 }
 .btn:hover .btn-arrow svg { transform: translateX(0); }
 
-.btn-primary { background: var(--teal); border-color: var(--teal); color: #04110f; }
-.btn-primary:hover { background: #4fe6dd; border-color: #4fe6dd; }
+.btn-primary { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+.btn-primary:hover { background: var(--teal-hover); border-color: var(--teal-hover); }
 
-.btn-ghost:hover { background: rgba(247, 245, 240, 0.09); border-color: rgba(247, 245, 240, 0.5); }
+.btn-ghost:hover { background: rgba(var(--ink-rgb), 0.09); border-color: rgba(var(--ink-rgb), 0.5); }
 
 .btn-small { padding: 13px 20px; font-size: 12.5px; }
 
@@ -283,7 +546,7 @@ ul, ol { list-style: none; }
     letter-spacing: -0.03em;
     line-height: 1.15;
     font-size: clamp(1.7rem, 3.6vw, 2.9rem);
-    color: var(--alabaster);
+    color: var(--fg);
     text-wrap: balance;
 }
 
@@ -298,36 +561,55 @@ ul, ol { list-style: none; }
 /* ============================ TRUST STRIP ================================ */
 
 .stack-strip {
-    background: #000;
+    /* was solid --band; translucent now so the fixed Ascend layer reads through
+       the trust strip as well. The solid line is the fallback for browsers
+       without color-mix, which would otherwise drop the background entirely. */
+    background: var(--band);
+    background: color-mix(in srgb, var(--band) 88%, transparent);
     padding: clamp(44px, 6vw, 76px) 0;
     border-bottom: 1px solid var(--line);
 }
 
 .stack-lead {
     text-align: center;
-    color: #9aa7ad;
+    color: var(--steel);
     font-size: clamp(15px, 1.5vw, 18px);
     letter-spacing: 0.02em;
     margin-bottom: clamp(34px, 4vw, 52px);
 }
-.stack-lead strong { color: var(--alabaster); font-weight: 500; }
+.stack-lead strong { color: var(--fg); font-weight: 500; }
 
-.stack-row {
-    gap: clamp(28px, 7vw, 96px);
-    animation: stack-fade 1.2s var(--ease-out) both;
+/* Static: a centred, wrapping row. With motion, main.js duplicates the items
+   and loops the track; per-item padding (not gap) keeps the loop seamless. */
+.marquee { overflow: clip; }
+.marquee-track {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 28px;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 12px;
+}
+.has-motion .marquee {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.has-motion .marquee-track {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    width: max-content;
+    max-width: none;
+    padding: 0;
+    will-change: transform;
 }
 .stack-item {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 12px;
-    animation: stack-fade 1.2s var(--ease-out) both;
+    padding: 0 clamp(18px, 2.6vw, 34px);
 }
-.stack-item:nth-child(1) { animation-delay: 0.2s; }
-.stack-item:nth-child(2) { animation-delay: 0.4s; }
-.stack-item:nth-child(3) { animation-delay: 0.6s; }
-.stack-item:nth-child(4) { animation-delay: 0.8s; }
-.stack-item:nth-child(5) { animation-delay: 1s; }
 
 .stack-item img { width: 34px; height: 34px; opacity: 0.92; }
 .stack-item span {
@@ -335,20 +617,23 @@ ul, ol { list-style: none; }
     font-weight: 400;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #9aa7ad;
-}
-
-@keyframes stack-fade {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
+    color: var(--steel);
 }
 
 /* ============================== SECTIONS ================================= */
 
 .section { padding: clamp(72px, 10vw, 128px) 0; }
-.section--alt { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+/* a translucent tint (≈ --surface) so the ambient background still reads */
+.section--alt {
+    background: rgba(var(--ink-rgb), 0.025);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
 
 .section-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
     font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.3em;
@@ -356,13 +641,32 @@ ul, ol { list-style: none; }
     color: var(--teal);
     margin-bottom: 14px;
 }
+/* short rule before the label; GSAP draws it in via --rule */
+.section-eyebrow::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(var(--rule, 1));
+    transform-origin: left;
+}
+
+/* SplitText output is plain <span>s, and transforms don't render on inline
+   boxes: every piece that GSAP moves (not just fades) must be inline-block */
+.split-word,
+.split-word-mask,
+.flip-word,
+.roll-char { display: inline-block; }
+
+/* SplitText word masks: room for descenders so g/p/y aren't clipped */
+.split-word-mask { padding-bottom: 0.14em; margin-bottom: -0.14em; }
 
 .section-title {
     font-weight: 500;
     letter-spacing: -0.035em;
     line-height: 1.08;
     font-size: clamp(1.9rem, 4vw, 2.9rem);
-    color: var(--alabaster);
+    color: var(--fg);
     margin-bottom: clamp(36px, 5vw, 60px);
 }
 
@@ -377,22 +681,124 @@ ul, ol { list-style: none; }
 
 .about-copy p {
     font-size: 17px;
-    color: #c9d0d3;
+    color: var(--body);
     line-height: 1.72;
     margin-bottom: 20px;
 }
-.about-copy p strong { color: var(--alabaster); font-weight: 600; }
+.about-copy p strong { color: var(--fg); font-weight: 600; }
 
 .about-cta { margin-top: 32px; }
 
-.about-photo img {
-    width: 100%;
-    max-width: 380px;
-    margin: 0 auto;
-    border-radius: 16px;
-    border: 1px solid var(--line);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+.about-photo { position: relative; max-width: 380px; margin: 0 auto; }
+
+/* 2px frame whose conic "comet" orbits the photo; GSAP turns --angle */
+.photo-frame {
+    --angle: 0deg;
+    position: relative;
+    padding: 2px;
+    border-radius: 18px;
+    background:
+        conic-gradient(from var(--angle),
+            rgba(var(--teal-rgb), 0) 0deg,
+            rgba(var(--teal-rgb), 0.95) 70deg,
+            rgba(var(--teal-rgb), 0) 140deg,
+            rgba(var(--teal-rgb), 0) 360deg),
+        var(--line);
+    box-shadow: var(--shadow-photo);
 }
+/* the portrait is a transparent cut-out: a teal glow behind it gives it depth */
+.photo-inner {
+    border-radius: 16px;
+    overflow: clip;
+    background:
+        radial-gradient(70% 60% at 60% 85%, rgba(var(--teal-rgb), 0.32), transparent 70%),
+        radial-gradient(60% 50% at 20% 10%, rgba(var(--steel-rgb), 0.12), transparent 70%),
+        var(--surface);
+}
+.photo-inner img { width: 100%; }
+
+.photo-chip {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 15px 9px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(var(--bg-rgb), 0.78);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-card);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--fg);
+    white-space: nowrap;
+}
+.photo-chip::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 0 4px rgba(var(--teal-rgb), 0.18);
+}
+.photo-chip--1 { top: 9%; left: -9%; }
+.photo-chip--2 { top: 47%; right: -10%; }
+.photo-chip--3 { bottom: 8%; left: -3%; }
+
+/* ======================== INTERACTIVE CARDS ============================== */
+/* Skill, project and education cards share a cursor spotlight: main.js
+   sets --mx/--my on pointer move; ::after is the inner glow, ::before a
+   1px border highlight cut out with a mask. */
+
+.skill-item,
+.project-card,
+.edu-card { position: relative; isolation: isolate; }
+
+.skill-item::after,
+.project-card::after,
+.edu-card::after,
+.skill-item::before,
+.project-card::before,
+.edu-card::before {
+    content: '';
+    position: absolute;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+.skill-item::after,
+.project-card::after,
+.edu-card::after {
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--teal-rgb), 0.1), transparent 60%);
+}
+.skill-item::before,
+.project-card::before,
+.edu-card::before {
+    inset: -1px;
+    z-index: 2;
+    padding: 1px;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--teal-rgb), 0.85), transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.skill-item:hover::after,
+.project-card:hover::after,
+.edu-card:hover::after,
+.skill-item:hover::before,
+.project-card:hover::before,
+.edu-card:hover::before { opacity: 1; }
+
+/* GSAP owns card transforms (reveal, lift, tilt), so CSS must not transition them */
+.has-motion .skill-item,
+.has-motion .project-card,
+.has-motion .edu-card { transition-property: border-color, box-shadow; }
+.has-motion .skill-item:hover,
+.has-motion .project-card:hover { transform: none; }
 
 /* =============================== SKILLS ================================== */
 
@@ -405,20 +811,61 @@ ul, ol { list-style: none; }
 .skill-item {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 26px 26px;
+    gap: 8px;
+    padding: 24px 26px;
     background: var(--surface-2);
     border: 1px solid var(--line);
     border-radius: 12px;
     transition: border-color 0.3s ease, transform 0.3s var(--ease-ss), box-shadow 0.3s ease;
 }
 .skill-item:hover {
-    border-color: rgba(45, 212, 204, 0.55);
+    border-color: rgba(var(--teal-rgb), 0.55);
     transform: translateY(-3px);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--shadow-card);
 }
 
-.skill-name { font-family: var(--font-display); font-weight: 600; font-size: 19px; color: var(--alabaster); }
+/* tool tile: teal monogram chip, same kick as the education logo tiles */
+.skill-mono {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--teal), var(--teal-deep));
+    color: var(--on-teal);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    margin-bottom: 8px;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+    transition: transform 0.5s var(--ease-out);
+}
+.skill-item:hover .skill-mono { transform: translateY(-3px) rotate(-4deg) scale(1.06); }
+
+.skill-name {
+    position: relative;
+    width: fit-content;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 19px;
+    color: var(--fg);
+}
+/* teal rule that draws in from the left under the tool name */
+.skill-name::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -5px;
+    width: 100%;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--teal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--ease-ss);
+}
+.skill-item:hover .skill-name::after { transform: scaleX(1); }
 .skill-tags { font-size: 14px; color: var(--steel); }
 
 /* ============================== PROJECTS ================================= */
@@ -447,11 +894,11 @@ ul, ol { list-style: none; }
     cursor: pointer;
     transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
-.filter-btn:hover { border-color: rgba(45, 212, 204, 0.5); color: var(--alabaster); }
+.filter-btn:hover { border-color: rgba(var(--teal-rgb), 0.5); color: var(--fg); }
 .filter-btn.is-active {
     background: var(--teal);
     border-color: var(--teal);
-    color: #04110f;
+    color: var(--on-teal);
     font-weight: 600;
 }
 
@@ -468,26 +915,67 @@ ul, ol { list-style: none; }
     gap: 20px;
 }
 
+/* Glass card: translucent tint + top-left sheen over a blurred backdrop, a
+   light edge, and an inset highlight along the top like light on glass */
 .project-card {
     display: flex;
     flex-direction: column;
     padding: 28px;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
+    background:
+        linear-gradient(150deg, var(--glass-sheen), transparent 45%),
+        var(--glass-fill);
+    -webkit-backdrop-filter: blur(14px) saturate(170%);
+    backdrop-filter: blur(14px) saturate(170%);
+    border: 1px solid var(--glass-edge);
     border-radius: 14px;
+    box-shadow: inset 0 1px 0 var(--glass-shine), var(--glass-shadow);
     transition: transform 0.3s var(--ease-ss), border-color 0.3s ease, box-shadow 0.3s ease;
 }
 .project-card:hover {
     transform: translateY(-4px);
-    border-color: rgba(45, 212, 204, 0.6);
-    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.4);
+    border-color: rgba(var(--teal-rgb), 0.6);
+    box-shadow: inset 0 1px 0 var(--glass-shine), var(--shadow-card-lg);
 }
+/* Light glass is near-clear, so a backdrop disc can darken what sits behind
+   the small text; deeper ink keeps it ≥4.5:1 (measured on every card). */
+:root[data-theme='light'] .project-card .project-attr { color: var(--teal-deep); }
+:root[data-theme='light'] .project-card :is(.project-stack, .no-link-note, .browser-bar .url) { color: #465560; }
+
+/* no backdrop-filter support: fall back to the solid card */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .project-card { background: var(--surface-2); }
+}
+
+/* Discs behind the grid for the glass to frost (parallaxed by main.js) */
+.section--glass { position: relative; overflow-x: clip; }
+.section--glass > .wrap { position: relative; z-index: 1; }
+.glass-backdrop { position: absolute; inset: 0; pointer-events: none; }
+.glass-blob {
+    position: absolute;
+    width: clamp(220px, 32vw, 440px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(140deg, rgba(var(--blob-rgb), var(--blob-a)), rgba(var(--blob-rgb), calc(var(--blob-a) * 0.2)));
+}
+.glass-blob--1 { --blob-rgb: var(--teal-rgb); top: 22%; left: -6%; }
+/* a ring reads beautifully through frosted glass */
+.glass-blob--2 {
+    --blob-rgb: var(--steel-rgb);
+    top: 42%;
+    right: -5%;
+    width: clamp(200px, 28vw, 380px);
+    background: none;
+    border: clamp(22px, 3vw, 38px) solid rgba(var(--blob-rgb), calc(var(--blob-a) * 0.9));
+}
+.glass-blob--3 { --blob-rgb: var(--sand-rgb); top: 62%; left: 30%; width: clamp(160px, 20vw, 260px); }
+.glass-blob--4 { --blob-rgb: var(--teal-rgb); top: 80%; right: 14%; width: clamp(200px, 26vw, 340px); }
+.has-motion .glass-blob { will-change: transform; }
 
 .project-card h3 {
     font-weight: 600;
     font-size: 21px;
     letter-spacing: -0.02em;
-    color: var(--alabaster);
+    color: var(--fg);
 }
 
 .project-attr {
@@ -499,7 +987,7 @@ ul, ol { list-style: none; }
 
 .project-summary {
     font-size: 15px;
-    color: #c9d0d3;
+    color: var(--body);
     line-height: 1.65;
     margin-bottom: 16px;
     flex: 1;
@@ -521,6 +1009,91 @@ ul, ol { list-style: none; }
 
 /* cards hidden by the filter keep layout-free (display none is fine here) */
 .project-card.is-hidden { display: none; }
+
+/* Screenshot (or placeholder art) in a browser frame, bleeding to the card edge */
+.project-media {
+    margin: -28px -28px 24px;
+    border-radius: 13px 13px 0 0;
+    border-bottom: 1px solid var(--line);
+    overflow: clip;
+}
+
+.browser-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 14px;
+    background: rgba(var(--ink-rgb), 0.045);
+    border-bottom: 1px solid var(--line);
+}
+.browser-bar .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(var(--ink-rgb), 0.2);
+}
+.browser-bar .url {
+    min-width: 0;
+    margin-left: 10px;
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+    color: var(--steel);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.project-shot {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: clip;
+    background: var(--surface);
+}
+/* over-sized so the scroll parallax (±5%) never shows an edge */
+.project-shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transform: scale(1.12);
+}
+.has-motion .project-shot img { will-change: transform; }
+
+/* Placeholder art for projects with no live site to screenshot */
+.project-art {
+    --art-rgb: var(--teal-rgb);
+    display: grid;
+    place-items: center;
+    background:
+        radial-gradient(90% 80% at 15% 10%, rgba(var(--art-rgb), 0.32), transparent 60%),
+        radial-gradient(80% 90% at 95% 100%, rgba(var(--art-rgb), 0.18), transparent 60%),
+        rgba(var(--bg-rgb), 0.1); /* near-clear: the card's glass shows through */
+}
+.project-art--steel { --art-rgb: var(--steel-rgb); }
+.project-art--sand { --art-rgb: var(--sand-rgb); }
+.project-art::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(var(--ink-rgb), 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--ink-rgb), 0.07) 1px, transparent 1px);
+    background-size: 32px 32px;
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+    mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+}
+.art-mono {
+    position: relative;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(64px, 7vw, 88px);
+    letter-spacing: -0.05em;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1.4px rgba(var(--art-rgb), 0.95);
+}
 
 /* ============================ EDUCATION ================================== */
 
@@ -550,12 +1123,18 @@ ul, ol { list-style: none; }
     padding: 8px;
     margin-bottom: 6px;
 }
+/* white logo tiles would vanish into white cards without an edge */
+:root[data-theme='light'] .edu-card img { box-shadow: 0 0 0 1px var(--line); }
+.edu-card img,
+.edu-monogram { transition: transform 0.5s var(--ease-out); }
+.edu-card:hover img,
+.edu-card:hover .edu-monogram { transform: translateY(-3px) rotate(-4deg) scale(1.05); }
 
 .edu-monogram {
     display: grid;
     place-items: center;
     background: linear-gradient(135deg, var(--teal), var(--teal-deep));
-    color: #04110f;
+    color: var(--on-teal);
     font-family: var(--font-display);
     font-weight: 700;
     font-size: 22px;
@@ -564,11 +1143,11 @@ ul, ol { list-style: none; }
 .edu-card h3 {
     font-size: 18px;
     font-weight: 600;
-    color: var(--alabaster);
+    color: var(--fg);
     letter-spacing: -0.01em;
 }
 
-.edu-detail { font-size: 15px; color: #c9d0d3; }
+.edu-detail { font-size: 15px; color: var(--body); }
 .edu-status { font-size: 13.5px; color: var(--teal); letter-spacing: 0.03em; text-transform: uppercase; }
 
 /* ============================ EXPERIENCE ================================= */
@@ -586,6 +1165,18 @@ ul, ol { list-style: none; }
     width: 1px;
     background: var(--line);
 }
+/* teal line drawn down the track as you scroll (GSAP scrubs --progress) */
+.timeline::after {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: linear-gradient(var(--teal), var(--teal-deep));
+    transform: scaleY(var(--progress, 0));
+    transform-origin: top;
+}
 
 .timeline-item { position: relative; padding: 0 0 44px 34px; }
 .timeline-item:last-child { padding-bottom: 0; }
@@ -594,17 +1185,22 @@ ul, ol { list-style: none; }
     position: absolute;
     left: 0;
     top: 8px;
+    z-index: 1;
     width: 15px;
     height: 15px;
     border-radius: 50%;
     background: var(--teal);
-    box-shadow: 0 0 0 5px rgba(45, 212, 204, 0.15);
+    box-shadow: 0 0 0 5px rgba(var(--teal-rgb), 0.15);
+    transition: transform 0.6s var(--ease-out), box-shadow 0.6s ease, opacity 0.6s ease;
 }
+/* with motion, dots wait small and dim until the drawn line reaches them */
+.has-motion .timeline-item::before { transform: scale(0.45); opacity: 0.5; box-shadow: 0 0 0 0 rgba(var(--teal-rgb), 0); }
+.has-motion .timeline-item.is-active::before { transform: scale(1); opacity: 1; box-shadow: 0 0 0 6px rgba(var(--teal-rgb), 0.18); }
 
-.timeline-item h3 { font-size: 20px; font-weight: 600; color: var(--alabaster); letter-spacing: -0.015em; }
+.timeline-item h3 { font-size: 20px; font-weight: 600; color: var(--fg); letter-spacing: -0.015em; }
 .timeline-date { font-size: 15px; color: var(--teal); font-weight: 500; }
 .timeline-period { font-size: 13.5px; color: var(--steel); text-transform: uppercase; letter-spacing: 0.1em; margin: 6px 0 12px; }
-.timeline-copy { font-size: 16px; color: #c9d0d3; line-height: 1.7; max-width: 640px; }
+.timeline-copy { font-size: 16px; color: var(--body); line-height: 1.7; max-width: 640px; }
 
 /* ============================== CONTACT ================================== */
 
@@ -619,7 +1215,7 @@ ul, ol { list-style: none; }
 .contact-details dt { font-size: 13px; color: var(--steel); text-transform: uppercase; letter-spacing: 0.1em; padding-top: 3px; }
 .contact-details dd a {
     font-size: 16px;
-    color: var(--alabaster);
+    color: var(--fg);
     transition: color 0.2s ease;
     word-break: break-word;
 }
@@ -635,10 +1231,10 @@ ul, ol { list-style: none; }
     border: 1px solid var(--line);
     border-radius: 999px;
     font-size: 14px;
-    color: var(--alabaster);
+    color: var(--fg);
     transition: border-color 0.25s ease, background 0.25s ease;
 }
-.social-chip:hover { border-color: rgba(45, 212, 204, 0.55); background: rgba(45, 212, 204, 0.06); }
+.social-chip:hover { border-color: rgba(var(--teal-rgb), 0.55); background: rgba(var(--teal-rgb), 0.06); }
 .social-chip img { width: 22px; height: 22px; }
 
 .contact-form { display: flex; flex-direction: column; gap: 10px; }
@@ -649,7 +1245,7 @@ ul, ol { list-style: none; }
     background: var(--surface-2);
     border: 1px solid var(--line);
     border-radius: 10px;
-    color: var(--alabaster);
+    color: var(--fg);
     font-family: var(--font-sans);
     font-size: 15px;
     padding: 14px 16px;
@@ -658,7 +1254,7 @@ ul, ol { list-style: none; }
 .contact-form input:focus,
 .contact-form textarea:focus {
     outline: none;
-    border-color: rgba(45, 212, 204, 0.6);
+    border-color: rgba(var(--teal-rgb), 0.6);
 }
 .contact-form textarea { resize: vertical; }
 .contact-form .btn { align-self: flex-start; margin-top: 12px; }
@@ -666,7 +1262,8 @@ ul, ol { list-style: none; }
 /* ============================== FOOTER =================================== */
 
 .site-footer {
-    background: #000;
+    background: var(--band);
+    background: color-mix(in srgb, var(--band) 92%, transparent);
     padding: clamp(48px, 6vw, 72px) 0;
     border-top: 1px solid var(--line);
 }
@@ -676,7 +1273,7 @@ ul, ol { list-style: none; }
     font-size: clamp(19px, 2.4vw, 24px);
     font-weight: 500;
     letter-spacing: -0.02em;
-    color: var(--alabaster);
+    color: var(--fg);
 }
 .footer-role { color: var(--teal); font-size: 0.85em; }
 
@@ -684,12 +1281,14 @@ ul, ol { list-style: none; }
 .footer-links a { color: var(--muted); transition: color 0.2s ease; }
 .footer-links a:hover { color: var(--teal); }
 
-.footer-copy { font-size: 13.5px; color: #7c888f; }
+.footer-copy { font-size: 13.5px; color: var(--faint); }
 
 /* ============================= RESPONSIVE ================================ */
 
 @media (max-width: 768px) {
     .nav-toggle { display: flex; }
+    .header-actions { gap: 10px; }
+    .theme-toggle { width: 44px; height: 44px; }
     .site-nav {
         position: fixed;
         top: 78px;
@@ -698,7 +1297,7 @@ ul, ol { list-style: none; }
         flex-direction: column;
         align-items: stretch;
         gap: 0;
-        background: rgba(8, 9, 13, 0.97);
+        background: rgba(var(--bg-rgb), 0.97);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
         padding: 10px 24px 24px;
@@ -717,9 +1316,12 @@ ul, ol { list-style: none; }
     .edu-grid { grid-template-columns: 1fr; }
     .about-grid,
     .contact-grid { grid-template-columns: 1fr; }
-    .about-photo img { max-width: 100%; }
+    .about-photo { max-width: 340px; }
+    .photo-chip { font-size: 12px; padding: 8px 13px 8px 11px; }
+    .photo-chip--1 { left: -4px; }
+    .photo-chip--2 { right: -4px; }
+    .photo-chip--3 { left: 8px; }
     .contact-details dl { grid-template-columns: 92px 1fr; }
-    .stack-row { gap: 26px; }
     .cta-row { flex-direction: column; align-items: stretch; }
     .cta-row .btn { justify-content: center; margin-right: 0; }
 }
@@ -743,7 +1345,6 @@ ul, ol { list-style: none; }
         margin-bottom: 54px;
     }
     .cta-row { justify-content: center; }
-    .stack-row, .stack-item { animation: none; }
     .hero-video { position: absolute; }
     * { transition: none !important; }
 }

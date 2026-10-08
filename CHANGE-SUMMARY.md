@@ -88,10 +88,10 @@ cards.** Verified by opening each image:
 | Card | Was showing | Now showing |
 |---|---|---|
 | Durban University of Technology | Cisco "Skills for All" | `logo-dut.png` ✅ |
-| Central Johannesburg TVET | ALX | `logo-central-johannesburg-tvet.jpg` ✅ |
+| Central Johannesburg TVET | ALX | `logo-central-johannesburg-tvet.png` ✅ |
 | Thubelihle High School | a **Facebook icon** | typographic monogram (no logo exists) |
 | Cisco Networking Academy | DUT | `logo-cisco-skills-for-all.png` ✅ |
-| IT Varsity | Central Johannesburg TVET | `logo-it-varsity.png` ✅ |
+| IT Varsity | Central Johannesburg TVET | `logo-it-varsity.jpg` ✅ |
 | ALX | IT Varsity | `logo-alx.png` ✅ |
 
 ---
@@ -143,10 +143,11 @@ Both URLs are live and serve the same app. Card now uses
 `https://mbasanebursaries.netlify.app/` as chosen. The alternate
 `mbasane.netlify.app` is **not** used anywhere.
 
-### Download CV — **Done (needs your file)**
+### Download CV — **Done**
 Button added in three places: hero, About, Contact, plus the footer.
-Target: **`/xolani-mchunu-cv.pdf`** → currently `404` until you drop the file at
-the project root.
+Target: **`/Xolani_Mchunu_CV.pdf`** → `200 application/pdf`. The file is your
+2-page CV (`Xolani_Mchunu_CV_Template (5).pdf`) copied to the project root under
+that name.
 
 ### Links that are dead right now
 
@@ -155,6 +156,7 @@ the project root.
 | `go4toro.co.za` | Azure Web App **404**, invalid TLS cert, `www` doesn't resolve | demo button removed |
 | `banithoba.netlify.app` | **404** | demo button removed |
 | `obengalo-ogranic.surgre.sh` | host doesn't resolve (`surgre` typo; `.sh` variant is also 404) | demo button removed |
+| `study-compas.netlify.app` | **404** "Site not found" (found Sept 2026; the CV links it too) | **left in place — needs your decision.** `study-compass.netlify.app` (two s) is live but hosts a different app (a study planner), so it was *not* swapped in |
 
 ---
 
@@ -171,7 +173,8 @@ The OG image (`assets/og-image.jpg`, 82 KB) uses the same dark/teal/grid brand a
 the site, so LinkedIn and WhatsApp previews will match the page.
 
 ### `<img>` alt audit — **Done**
-**13/13 images have descriptive alt text, 0 problems.** The audit explicitly
+**27/27 images have descriptive alt text, 0 problems** (was 13 before the
+project screenshots and marquee icons were added). The audit explicitly
 fails empty alt and alt values that look like filenames (`download (15).jpg`,
 `…(48).png`). Previously most images had `alt=""`.
 
@@ -187,7 +190,7 @@ fails empty alt and alt values that look like filenames (`download (15).jpg`,
 | `a1.png` | `portrait-xolani.png` |
 | `icon2/3/5/8.png`, `6.png` | `social-linkedin/instagram/tiktok/twitter/facebook.png` |
 | `4 (2).png`, `55 (2).png`, `444 (2).png`, `777 (48).png`, `77 (49).png`, `77 (48).png` | `shot-01…06.png` |
-| `video.mp4` | `assets/hero.mp4` *(re-encoded: 20 s seamless Ken Burns loop, see §6)* |
+| `make_this_video_have_light.mp4` | `assets/hero.mp4` *(re-encoded: 10 s "lights on" clip, plays once, see §6)* |
 
 **No filename referenced by the site contains a space or parentheses.**
 
@@ -224,6 +227,81 @@ Was referenced (`favicon.ico`) but the file didn't exist. Now ships both:
 - Cards lift, border turns teal and gain shadow on hover; icons lift on hover;
   nav links get an animated underline
 
+### Light / dark mode — **Done**
+- Sun/moon button in the header (next to the menu button on mobile).
+- First visit follows the visitor's OS setting; once they click the button,
+  their choice is saved (`localStorage`) and wins on every later visit.
+- An inline `<head>` script sets `data-theme` before first paint, so there is
+  no flash of the wrong theme on load.
+- All colours in `style.css` are now tokens on `:root`, re-set under
+  `:root[data-theme='light']`. Light mode uses alabaster `#f7f5f0` as the
+  ground and deep teal `#0f766e` for accents (the bright `#2dd4cc` fails
+  contrast on light backgrounds). Dark mode looks the same as before.
+- Hero in light mode: an alabaster wash over the video instead of the dark
+  scrim, still melting to solid at the bottom to hide the corner mark.
+
+### Motion & visuals (GSAP 3.15) — **Done**
+GSAP, ScrollTrigger, Flip and SplitText load from jsDelivr; all motion lives in
+`main.js` under `setupMotion()`, inside `gsap.matchMedia()`. With
+`prefers-reduced-motion: reduce`, or if the CDN fails, none of it runs and the
+page is complete and static (a `<head>` failsafe un-hides the hero after 3 s).
+
+- **Hero:** headline rises word by word out of a mask, then sub-line and CTAs;
+  the video slowly pushes in (scale 1 → 1.15) as you scroll the 400vh hero.
+- **Animated background:** fixed layer behind every section: dot grid, three
+  drifting teal/steel glows (paused while the hero covers them), and a soft
+  light that follows the cursor. `.section--alt` is now a translucent tint so
+  it shows through.
+- **Cards:** skills, projects, education and timeline items fade up in
+  staggered batches. On hover (mouse only) they lift and a teal spotlight +
+  border highlight tracks the cursor; project cards also tilt in 3D.
+- **Project photos:** every card now opens with a browser-framed preview.
+  Six are fresh 960×600 screenshots of the live sites (`img/projects/*.jpg`,
+  28–59 KB); the six with no usable live site get outlined-monogram art.
+  Images drift inside their frames on scroll and zoom on hover. (GoodTech's
+  live page still shows the "amaizing/appriciate" line, so it gets art too.)
+- **Glass project cards (near-clear):** panes with only a 15% dark tint
+  (30% white in light mode) over `backdrop-filter: blur(14px) saturate(170%)`,
+  plus a top-left sheen, light edge and inset top highlight. Four
+  brand-coloured discs (teal, a steel ring, sand) sit behind the grid and
+  parallax at their own speeds, so the glass visibly slides over colour.
+  Disc strength (`--blob-a`) and tint are tuned as a pair, and light mode
+  uses deeper ink for the small card text: **every card's text was measured
+  from rendered pixels at three scroll positions, worst case 4.59:1 (dark)
+  and 5.25:1 (light).** Browsers without `backdrop-filter` get the solid card.
+- **Filter:** cards glide to their new positions with Flip instead of jumping.
+- **About photo:** wipes up into view; a teal light orbits the frame; three
+  stack chips pop in and float; soft teal glow behind the cut-out portrait.
+- **Tech strip → marquee:** 13 technologies from the CV (was 5) in an endless
+  belt that speeds up with scroll velocity and slows under the cursor.
+- **Details:** section eyebrows draw a rule in; section titles rise word by
+  word; the experience timeline's line draws down with scroll and lights each
+  dot; a scroll-progress bar runs along the header; primary buttons lean
+  toward the cursor; the theme toggle reveals the new theme in a circle
+  (View Transitions API).
+
+### Text motion — **Done**
+- **Decode:** the hero name, every section eyebrow and each project card's
+  URL resolve left-to-right out of random characters (GSAP ScrambleText).
+- **3D word flips in the hero:** phase 1 and 2 statements flip up word by word,
+  scrubbed to the same scroll progress that fades each phase in.
+- **Reading highlight:** About paragraphs start as ghost text (16%) and each
+  word lights up as it passes through the viewport.
+- **Letter roll:** nav links, footer links and every button roll their letters
+  up on hover or keyboard focus (mouse devices only); the host keeps its
+  accessible name via `aria-label`.
+- The trust-strip line now rises word by word like the section titles.
+- **Fix:** SplitText emits inline `<span>`s, and transforms don't render on
+  inline boxes, so the headline/section-title word rises added earlier never
+  actually moved. Moved pieces are now `inline-block`; tests assert rendered
+  positions rather than style values.
+
+**Image fixes found on the way:** the earlier rename pass had rotated the file
+*contents* — `logo-dut.png` held the Cisco image, `social-tiktok.png` the
+LinkedIn icon, and so on. Every logo and social icon was re-checked visually
+and renamed to match what it shows. Also fixed "FireiBASE" → "Firebase" on
+the Winds Hotel card.
+
 ---
 
 ## 6. Hero (landing-page skill)
@@ -232,12 +310,15 @@ Built to the `Creating-Oneshot-Hero-Landing-Pages` scaffold:
 
 - **`400vh` sticky container** (`#hero-section`) with an `h-screen` sticky frame —
   the visible hero is exactly one viewport tall
-- **Animated background video** (requested): `<video autoplay muted loop playsinline
-  poster="assets/hero-poster.jpg" src="assets/hero.mp4">`. `assets/hero.mp4` is a
-  20-second seamless Ken Burns loop (cosine ping-pong `zoompan`, H.264 + yuv420p,
-  1920×1080 @ 30 fps, ~2.6 MB, CRF 27) built from the accepted dandelion ground;
-  `assets/hero-poster.jpg` is the poster/fallback frame. The video loops
-  continuously — hero text stays progress-locked, the video is never scrubbed.
+- **Animated background video** (requested): `<video autoplay muted playsinline
+  poster="assets/hero-poster.jpg" src="assets/hero.mp4">`. `assets/hero.mp4` is the
+  supplied `make_this_video_have_light.mp4` — a 10-second clip of a dark study whose
+  lights come on — re-encoded without its audio track (H.264 High + yuv420p,
+  1280×720 @ 24 fps, ~1 MB, CRF 23, `+faststart`). It **plays once and holds on the
+  lit final frame**: `loop` is deliberately absent, because looping would hard-cut
+  from the lit room back to black every 10 s. `assets/hero-poster.jpg` is that lit
+  final frame, so the fallback (autoplay blocked, low-power mode) matches where the
+  video ends. Hero text stays progress-locked; the video is never scrubbed.
 - **Progress-locked typography** — three phases with opacity/translation computed
   from scroll position in `requestAnimationFrame`; `transition: none` so text never
   lags behind the scroll. Phase 0 uses a negative enter range so the headline and
@@ -254,7 +335,7 @@ Built to the `Creating-Oneshot-Hero-Landing-Pages` scaffold:
   stacked hero with all text at full opacity
 
 **Primary CTA** `View Projects` → scrolls to the grid.
-**Secondary CTA** `Download CV` → `xolani-mchunu-cv.pdf`.
+**Secondary CTA** `Download CV` → `Xolani_Mchunu_CV.pdf`.
 
 ### Squarespace visual pass — **Done**
 
@@ -264,8 +345,8 @@ phases stay scroll-locked, only the styling moved):
 
 | Element | Reference value | Applied |
 |---|---|---|
-| Scrim | `linear-gradient(transparent 0% 70%, #000 100%)` | ✅ — light-wash variant: hero melts into the black band below; a teal radial accent and a stronger bottom melt (solid black by ~92 %) also hide the Videobolt watermark baked into the bottom-left of the source footage |
-| Background | full-bleed looping video | ✅ — `assets/hero.mp4` (20 s Ken Burns loop) with `hero-poster.jpg` poster |
+| Scrim | `linear-gradient(transparent 0% 70%, #000 100%)` | ✅ — light-wash variant: hero melts into the black band below; a teal radial accent and a stronger bottom melt (solid black by ~92 %) also mute the small sparkle mark in the bottom-right of the source clip |
+| Background | full-bleed looping video | ✅ — full-bleed `assets/hero.mp4` (10 s, plays once, holds on the lit frame) with `hero-poster.jpg` poster |
 | Headline | `font-weight: 300`, `letter-spacing: -.06em`, `line-height: 1.04`, `clamp(→60px)` | ✅ all three phases, centered |
 | Composition | centered column, `text-align: center` | ✅ every phase now centers |
 | Eyebrow | light gray (`text--light`), not accent-colored | ✅ `rgba(247,245,240,.72)` |
@@ -288,25 +369,20 @@ everything you see is locked to scroll position.
 0 .php references
 7 live-demo buttons — all 200, duplicate URLs: none
 7 GitHub links (6 project repos + profile) — all 200
-Hero <video> present with hero.mp4 + poster; autoplay/muted/loop/playsinline all set
+Hero <video> present with hero.mp4 + poster; autoplay/muted/playsinline set, no loop
 All required head tags present
-Remaining issues: xolani-mchunu-cv.pdf (awaiting your file),
-LinkedIn 999 (bot-block, link is valid)
+Xolani_Mchunu_CV.pdf → 200 application/pdf
+Remaining issues: LinkedIn 999 (bot-block, link is valid)
 ```
 
-**Two remaining findings, both expected:**
-
-1. `xolani-mchunu-cv.pdf` → `404` — **you need to add this file** at the project
-   root before deploying.
-2. LinkedIn returns `999` — that is LinkedIn's bot-blocking response, **not** a
-   broken link. The URL matches your appendix.
+**One remaining finding, expected:** LinkedIn returns `999` — that is LinkedIn's
+bot-blocking response, **not** a broken link. The URL matches your appendix.
 
 ---
 
 ## Open items for you
 
-1. **Add `xolani-mchunu-cv.pdf`** to the project root (or tell me the path and
-   I'll name it for you).
+1. ~~**Add `Xolani_Mchunu_CV.pdf`** to the project root.~~ **Done.**
 2. **Confirm/correct the three card descriptions** where no live site or repo
    could be found: *Enkomazini LMS*, *GoodXTech*, *Obendalo Organic*. These cards
    currently show copy but no buttons — better than shipping a wrong link.
@@ -323,12 +399,14 @@ LinkedIn 999 (bot-block, link is valid)
      it via a broken path. Recommend deleting before deploying.
    - `c9.jpg` (5.1 MB), `nn3.jpg` (4.1 MB), `n3.jpg` (3.1 MB), `n1.jpg` /
      `bg11.jpg` (2.5 MB each) — unused backgrounds.
-   - `img/video.mp4` (1.2 MB) — the old page video; superseded by the new
-     `assets/hero.mp4` (2.6 MB Ken Burns loop, referenced).
+   - `img/video.mp4` (1.2 MB) — the old page video; superseded by
+     `assets/hero.mp4` (referenced).
+   - `make_this_video_have_light.mp4` (2.1 MB, project root) — the source clip for
+     `assets/hero.mp4`; unreferenced, so it can be moved out before deploying.
    I have not deleted anything; say the word and I'll prune them.
 6. **`massage.php`** is 0 bytes and unreferenced — dead file, safe to delete.
-7. **Visual check.** No desktop browser was connected to this session, so I could
-   not screenshot the result. Please open `http://localhost:3000/`, scroll the
-   hero, and confirm the looping Ken Burns video + centered type reads the way
-   you want — especially whether the watermark is fully hidden at the bottom-left
-   (scrim melts to solid black by ~92 %).
+7. **Visual check.** Checked in headless Chrome at 1440×900 and 390×844: the video
+   plays 0 → 10 s, stops with `ended: true` on the lit frame and does not restart;
+   hero text is legible over both the dark opening and the lit end frame. The
+   sparkle mark in the bottom-right is a faint ghost under the scrim on desktop
+   and cropped off entirely on mobile.
